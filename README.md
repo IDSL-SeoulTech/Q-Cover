@@ -2,16 +2,16 @@
 
 <h1>Q-Cover: Query-Axis Coverage Optimization for<br>Visual Evidence Retention in MLLM Token Pruning</h1>
 
-<p><em>A training-free visual token pruning method that keeps the visual evidence for <b>every aspect</b> of the question, not only the dominant one.</em></p>
-
 <p>
 <b>Wonjun Hwang</b><sup>1</sup> &nbsp;·&nbsp; <b>NamJoon Kim</b><sup>2</sup> &nbsp;·&nbsp; <b>Hyun Kim</b><sup>1*</sup>
 </p>
 
 <p>
-<sup>1</sup>Seoul National University of Science and Technology &nbsp;&nbsp; <sup>2</sup>Korea Electronics Technology Institute<br>
-<sub><sup>*</sup>Corresponding author</sub>
+<sup>1</sup>Seoul National University of Science and Technology &emsp; <sup>2</sup>Korea Electronics Technology Institute<br>
+<sub><sup>*</sup>corresponding author</sub>
 </p>
+
+<p><b>AAAI 2027</b></p>
 
 <p>
 <a href="#-citation"><img src="https://img.shields.io/badge/AAAI-2027-1f6feb.svg" alt="AAAI 2027"></a>
@@ -22,26 +22,57 @@
 <img src="https://img.shields.io/badge/Training--free-✓-2ea44f.svg" alt="Training-free">
 </p>
 
-<img src="assets/teaser.png" width="58%" alt="Query aspect undercoverage: FastV, CDPruner and DivPrune versus Q-Cover">
+<p>
+<a href="#-highlights"><b>Highlights</b></a> &nbsp;|&nbsp;
+<a href="#%EF%B8%8F-method"><b>Method</b></a> &nbsp;|&nbsp;
+<a href="#-results"><b>Results</b></a> &nbsp;|&nbsp;
+<a href="#%EF%B8%8F-setup"><b>Setup</b></a> &nbsp;|&nbsp;
+<a href="#-evaluation"><b>Evaluation</b></a> &nbsp;|&nbsp;
+<a href="#-citation"><b>Citation</b></a>
+</p>
 
-<p><sub><b>Query aspect undercoverage.</b> Scalar-collapsed selections (a, b) concentrate on the dominant aspect, and query-blind diversity (c) spends the budget on irrelevant regions. Q-Cover covers the aspects of the question evenly.</sub></p>
+</div>
+
+**Q-Cover** is a training-free visual token pruning method for multimodal large language models. Instead of ranking tokens by a single importance score, it keeps the visual evidence for **every aspect of the question**, so accuracy holds even when most visual tokens are removed.
+
+<div align="center">
+
+<img src="assets/teaser.png" width="56%" alt="Query aspect undercoverage: FastV, CDPruner and DivPrune versus Q-Cover">
+
+<p><sub><b>Figure 1. Query aspect undercoverage.</b><br>Scalar-collapsed selections (a, b) concentrate on the dominant aspect, and query-blind diversity (c) spends the budget on irrelevant regions. <b>Q-Cover</b> covers the aspects of the question evenly.</sub></p>
+
+<table>
+<tr>
+<td align="center" width="25%">🎯 <b>99.2%</b><br><sub>performance retained</sub></td>
+<td align="center" width="25%">✂️ <b>11.1%</b><br><sub>visual tokens kept</sub></td>
+<td align="center" width="25%">⚡ <b>6.35×</b><br><sub>fewer FLOPs</sub></td>
+<td align="center" width="25%">💾 <b>7.70×</b><br><sub>smaller KV cache</sub></td>
+</tr>
+</table>
+
+<sub>LLaVA-NeXT-7B, 320 of 2,880 visual tokens retained.</sub>
 
 </div>
 
 ## 🔥 Highlights
 
-- **A new failure mode, and a metric for it.** We formalize *Query Aspect Undercoverage (QAU)*: pruned token sets lose the visual evidence for some aspects of the question. *Query Aspect Coverage (QAC)* measures it at the aspect level.
-- **Selection in the query space.** Each visual token is described by its signed responses along the query axes. Redundant axes are whitened, and tokens are chosen by greedy log-determinant maximization so that they cover complementary aspects.
-- **Training-free and pre-LLM.** No fine-tuning and no change to the LLM. Selection runs once, after the projector and before the first LLM layer.
-- **Strong under tight budgets.** On LLaVA-NeXT-7B, Q-Cover keeps **99.2%** of the full-token performance with **11.1%** of the visual tokens, with **6.35×** fewer FLOPs, **3.77×** faster TTFT and a **7.70×** smaller KV cache.
-- **Evaluated broadly.** Four image MLLM backbones, one video MLLM and 18 tasks.
+- **A new failure mode, and a metric for it.** <br>
+  We formalize *Query Aspect Undercoverage (QAU)*: pruned token sets lose the visual evidence for some aspects of the question. *Query Aspect Coverage (QAC)* measures this at the aspect level.
+- **Selection in the query space.** <br>
+  Each visual token is described by its signed responses along the query axes. Redundant axes are whitened, and tokens are chosen by greedy log-determinant maximization so that they cover complementary aspects.
+- **Training-free and pre-LLM.** <br>
+  No fine-tuning and no change to the LLM. Selection runs once, after the projector and before the first LLM layer.
+- **Strong under tight budgets.** <br>
+  Q-Cover achieves the highest average retention at every budget on LLaVA-NeXT, Qwen2-VL and InternVL3, with larger gains as the budget shrinks.
+- **Evaluated broadly.** <br>
+  Four image MLLM backbones, one video MLLM and 18 tasks.
 
 ## 📰 News
 
-- **[2026.12]** Code for LLaVA-1.5 and LLaVA-NeXT is released.
-- Q-Cover is accepted to **AAAI 2027**. 🎉
+- 🎉 Q-Cover is accepted to **AAAI 2027**.
+- **2026-12:** Code for LLaVA-1.5 and LLaVA-NeXT is released.
 
-### Release status
+**Release status**
 
 - [x] Q-Cover selector (`qcover/`)
 - [x] LLaVA-1.5 and LLaVA-NeXT integration with evaluation scripts
@@ -52,59 +83,83 @@
 ## 👁️ Method
 
 <div align="center">
+
 <img src="assets/overview.png" width="100%" alt="Overview of Q-Cover">
+
+<p><sub><b>Figure 2. Overview of Q-Cover.</b><br>❶ Query-axis descriptors capture each visual token's responses over the query axes. ❷ Redundant query axes are whitened. ❸ D-optimal selection keeps tokens with complementary responses.</sub></p>
+
 </div>
 
-A question to an MLLM usually asks about several things at once: objects, their attributes and their relations. Existing pruning methods collapse the question into one relevance scalar per token, or measure diversity only in the visual feature space, so the token budget drifts toward the dominant aspect. Q-Cover selects tokens in three steps.
+A question to an MLLM usually asks about several things at once: **objects**, their **attributes** and their **relations**. Existing pruning methods collapse the question into one relevance scalar per token, or measure diversity only in the visual feature space, so the token budget drifts toward the dominant aspect. Q-Cover selects tokens in three steps.
 
-**❶ Query-axis descriptor.** The LLM input embeddings of the $m$ question tokens serve as query axes $\hat{t}_1, \dots, \hat{t}_m$. Each visual token $\hat{x}_i$ (normalized, image mean removed) is represented by its signed responses to all axes, scaled by a coarse CLIP relevance gate $g_i \in [0, 1]$:
+#### ❶ Query-axis descriptor
+
+The LLM input embeddings of the $m$ question tokens serve as query axes $\hat{t}_1, \dots, \hat{t}_m$. Each visual token $\hat{x}_i$ (normalized, image mean removed) is represented by its **signed responses to all axes**, scaled by a coarse CLIP relevance gate $g_i \in [0, 1]$:
 
 $$z_i = \sqrt{g_i}\,\big[\langle \hat{t}_1, \hat{x}_i \rangle, \dots, \langle \hat{t}_m, \hat{x}_i \rangle\big]^{\top} \in \mathbb{R}^{m}$$
 
-**❷ Query-axis whitening.** Repeated or similar question tokens would count the same query direction several times. The descriptors are whitened with the shrunk Gram matrix of the axes ($\rho = 0.15$):
+#### ❷ Query-axis whitening
+
+Repeated or similar question tokens would count the same query direction several times. The descriptors are whitened with the **shrunk Gram matrix** of the axes ($\rho = 0.15$):
 
 $$G_\rho = (1-\rho)\,G + \rho\,\frac{\mathrm{tr}(G)}{m} I_m, \qquad \tilde{z}_i = \frac{1}{\sqrt{m}}\, G_\rho^{-1/2} z_i$$
 
-**❸ D-optimal selection.** Q-Cover keeps the $B$ tokens whose descriptors span complementary response directions ($\lambda = 10^{-3}$), solved greedily:
+#### ❸ D-optimal selection
+
+Q-Cover keeps the $B$ tokens whose descriptors span **complementary response directions** ($\lambda = 10^{-3}$), solved greedily:
 
 $$S^{*} = \underset{|S| = B}{\arg\max}\ \log\det\Big(\lambda I_m + \sum_{i \in S} \tilde{z}_i \tilde{z}_i^{\top}\Big)$$
 
 ### Diagnosing undercoverage with QAC
 
-<div align="center">
-<img src="assets/qac_coverage.png" width="62%" alt="Query Aspect Coverage on LLaVA-NeXT">
-<p><sub><b>Aspect-level evidence coverage on LLaVA-NeXT.</b> (a) Mean-QAC, Tail-QAC and Covered Aspect Rate at an 11.1% token budget. (b) Covered Aspect Rate across token budgets.</sub></p>
-</div>
+QAC measures, for each aspect of a question, how much of its top evidence tokens survive pruning. Existing methods lose evidence **unevenly across aspects**, and the loss grows as the budget shrinks. Q-Cover keeps the highest coverage at every budget.
 
-QAC measures, for each aspect of a question, how much of its top evidence tokens survive pruning. Existing methods lose evidence unevenly across aspects, and the loss grows as the budget shrinks. Q-Cover keeps the highest coverage at every budget.
+<div align="center">
+
+<img src="assets/qac_coverage.png" width="62%" alt="Query Aspect Coverage on LLaVA-NeXT">
+
+<p><sub><b>Figure 3. Aspect-level evidence coverage on LLaVA-NeXT.</b><br>(a) Mean-QAC, Tail-QAC and Covered Aspect Rate at an 11.1% token budget. (b) Covered Aspect Rate across token budgets.</sub></p>
+
+</div>
 
 ## 📊 Results
 
-Average retention is the mean per-task performance relative to the unpruned model.
+> **Avg. retention** is the mean per-task performance relative to the unpruned model. <br>
+> Best results are in **bold**, second best are <ins>underlined</ins>.
 
-**LLaVA-NeXT-7B** (2,880 visual tokens), average retention over 10 image benchmarks:
+### LLaVA-NeXT-7B
 
-| Method | Venue | 640 tokens (↓77.8%) | 320 tokens (↓88.9%) | 160 tokens (↓94.4%) |
-|---|:---:|:---:|:---:|:---:|
-| VisPruner | ICCV 2025 | 99.1% | 95.3% | 89.9% |
-| DART | EMNLP 2025 | 98.0% | 95.2% | 89.9% |
-| DivPrune | CVPR 2025 | 98.9% | 96.2% | 93.0% |
-| FlowCut | NeurIPS 2025 | 100.5% | 97.1% | 93.7% |
-| CDPruner | NeurIPS 2025 | 100.2% | 98.0% | 95.8% |
-| PruneSID | ICLR 2026 | 97.5% | 96.2% | 91.6% |
-| CoIn | CVPR 2026 | 98.9% | 97.1% | 93.5% |
-| **Q-Cover (ours)** | AAAI 2027 | **101.1%** | **99.2%** | **96.8%** |
+Average retention over 10 image benchmarks (2,880 visual tokens before pruning).
+
+<div align="center">
+
+| Method | Venue | Criterion | 640 tokens<br><sub>↓ 77.8%</sub> | 320 tokens<br><sub>↓ 88.9%</sub> | 160 tokens<br><sub>↓ 94.4%</sub> |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| FlowCut | NeurIPS 2025 | Importance | <ins>100.5%</ins> | 97.1% | 93.7% |
+| DivPrune | CVPR 2025 | Diversity | 98.9% | 96.2% | 93.0% |
+| DART | EMNLP 2025 | Diversity | 98.0% | 95.2% | 89.9% |
+| VisPruner | ICCV 2025 | Combined | 99.1% | 95.3% | 89.9% |
+| CDPruner | NeurIPS 2025 | Combined | 100.2% | <ins>98.0%</ins> | <ins>95.8%</ins> |
+| PruneSID | ICLR 2026 | Combined | 97.5% | 96.2% | 91.6% |
+| CoIn | CVPR 2026 | Combined | 98.9% | 97.1% | 93.5% |
+| **Q-Cover (ours)** | **AAAI 2027** | **Query-aspect coverage** | **101.1%** | **99.2%** | **96.8%** |
+
+</div>
 
 <details>
 <summary><b>Per-benchmark scores of Q-Cover on LLaVA-NeXT-7B</b></summary>
 <br>
 
+<div align="center">
+
 | Tokens | GQA | MMB | MMB-CN | MME | POPE | SQA | SEED | MMStar | VQAv2 | TextVQA | Avg. |
-|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| 2880 (full) | 62.5 | 64.5 | 55.1 | 1877.0 | 86.8 | 67.6 | 69.7 | 34.9 | 79.5 | 64.1 | 100% |
-| 640 | 62.4 | 66.7 | 57.5 | 1858.6 | 87.4 | 68.5 | 69.0 | 38.3 | 78.3 | 61.2 | 101.1% |
-| 320 | 61.8 | 64.9 | 56.6 | 1841.3 | 87.0 | 68.0 | 67.9 | 37.6 | 77.0 | 56.6 | 99.2% |
-| 160 | 60.5 | 64.9 | 55.2 | 1801.0 | 87.4 | 67.1 | 66.7 | 36.2 | 75.3 | 51.2 | 96.8% |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| 2880 <sub>(full)</sub> | 62.5 | 64.5 | 55.1 | 1877.0 | 86.8 | 67.6 | 69.7 | 34.9 | 79.5 | 64.1 | 100% |
+| 640 | 62.4 | 66.7 | 57.5 | 1858.6 | 87.4 | 68.5 | 69.0 | 38.3 | 78.3 | 61.2 | **101.1%** |
+| 320 | 61.8 | 64.9 | 56.6 | 1841.3 | 87.0 | 68.0 | 67.9 | 37.6 | 77.0 | 56.6 | **99.2%** |
+| 160 | 60.5 | 64.9 | 55.2 | 1801.0 | 87.4 | 67.1 | 66.7 | 36.2 | 75.3 | 51.2 | **96.8%** |
+
+</div>
 
 </details>
 
@@ -114,29 +169,75 @@ Average retention is the mean per-task performance relative to the unpruned mode
 
 Average retention over 7 image benchmarks (AI2D, MME, POPE, SQA, VizWiz, SEED, MMStar).
 
+<div align="center">
+
 | Backbone | Method | 512 tokens | 256 tokens | 128 tokens |
-|---|---|:---:|:---:|:---:|
-| Qwen2-VL-7B (1,296 tokens) | DivPrune | 96.8% | 93.4% | 89.8% |
-| | CDPruner | 98.2% | 95.0% | 91.4% |
+|:---|:---|:---:|:---:|:---:|
+| **Qwen2-VL-7B** <br><sub>1,296 tokens</sub> | DivPrune | 96.8% | 93.4% | 89.8% |
+| | CDPruner | <ins>98.2%</ins> | <ins>95.0%</ins> | <ins>91.4%</ins> |
 | | **Q-Cover (ours)** | **98.6%** | **96.3%** | **92.7%** |
-| InternVL3-8B (1,280 tokens) | DivPrune | 99.7% | 96.3% | 92.4% |
+| **InternVL3-8B** <br><sub>1,280 tokens</sub> | DivPrune | <ins>99.7%</ins> | <ins>96.3%</ins> | <ins>92.4%</ins> |
 | | CDPruner | 98.2% | 94.8% | 91.9% |
 | | **Q-Cover (ours)** | **100.1%** | **96.7%** | **93.1%** |
+
+</div>
 
 </details>
 
 <details>
-<summary><b>Efficiency on LLaVA-NeXT-7B (320 of 2,880 tokens, measured on POPE)</b></summary>
+<summary><b>Grounding and video understanding</b></summary>
 <br>
 
-| | Total time | TTFT | FLOPs | KV cache |
-|---|:---:|:---:|:---:|:---:|
-| Full tokens | 50:53 | 322.9 ms | 45.4 T | 1470.9 MiB |
-| **Q-Cover** | **15:43** (3.24×) | **85.6 ms** (3.77×) | **7.16 T** (6.35×) | **190.9 MiB** (7.70×) |
+**Referring expression grounding** on Qwen2-VL-7B at a 9.9% token budget (acc@IoU=0.5, average over the eight RefCOCO / RefCOCO+ / RefCOCOg splits).
+
+<div align="center">
+
+| Method | Avg. accuracy |
+|:---|:---:|
+| Full tokens <sub>(1,296)</sub> | 83.9 |
+| FlowCut | <ins>35.4</ins> |
+| DivPrune | 34.9 |
+| **Q-Cover (ours)** | **41.0** |
+
+</div>
+
+**Video question answering** on Video-LLaVA-7B with 256 of 2,048 visual tokens (average over MSVD-QA, MSRVTT-QA and ActivityNet-QA).
+
+<div align="center">
+
+| Method | Avg. accuracy | Avg. score |
+|:---|:---:|:---:|
+| Full tokens <sub>(2,048)</sub> | 51.5 | 2.88 |
+| VisionZip | 47.6 | 2.68 |
+| VisPruner | 47.6 | 2.69 |
+| FlowCut | 46.0 | 2.61 |
+| DivPrune | <ins>49.1</ins> | <ins>2.77</ins> |
+| CDPruner | 48.7 | 2.76 |
+| **Q-Cover (ours)** | **50.4** | **2.82** |
+
+</div>
 
 </details>
 
-Results on LLaVA-1.5, referring expression grounding (RefCOCO/+/g) and video understanding (Video-LLaVA) are reported in the paper.
+<details>
+<summary><b>Efficiency on LLaVA-NeXT-7B</b></summary>
+<br>
+
+Measured on POPE with 320 of 2,880 visual tokens retained.
+
+<div align="center">
+
+| | Total time | TTFT | FLOPs | KV cache |
+|:---|:---:|:---:|:---:|:---:|
+| Full tokens | 50:53 | 322.9 ms | 45.4 T | 1470.9 MiB |
+| **Q-Cover** | **15:43** | **85.6 ms** | **7.16 T** | **190.9 MiB** |
+| Reduction | 3.24× | 3.77× | 6.35× | 7.70× |
+
+</div>
+
+</details>
+
+Full tables, including LLaVA-1.5 and all per-benchmark numbers, are reported in the paper.
 
 ## ⚙️ Setup
 
@@ -157,14 +258,18 @@ pip install -e .
 
 ### Model
 
-Download the corresponding [LLaVA](https://github.com/haotian-liu/LLaVA/blob/main/docs/MODEL_ZOO.md) checkpoints from [Hugging Face](https://huggingface.co/liuhaotian) 🤗 (they are also fetched automatically on first run):
+Download the corresponding [LLaVA](https://github.com/haotian-liu/LLaVA/blob/main/docs/MODEL_ZOO.md) checkpoints from [Hugging Face](https://huggingface.co/liuhaotian) 🤗 (they are also fetched automatically on first run).
+
+<div align="center">
 
 | Version | LLM | Checkpoint |
-|----------|:----------:|:-----------:|
+|:---|:---:|:---:|
 | LLaVA-1.5 | Vicuna-7B | [liuhaotian/llava-v1.5-7b](https://huggingface.co/liuhaotian/llava-v1.5-7b) |
 | LLaVA-1.5 | Vicuna-13B | [liuhaotian/llava-v1.5-13b](https://huggingface.co/liuhaotian/llava-v1.5-13b) |
 | LLaVA-1.6 (LLaVA-NeXT) | Vicuna-7B | [liuhaotian/llava-v1.6-vicuna-7b](https://huggingface.co/liuhaotian/llava-v1.6-vicuna-7b) |
 | LLaVA-1.6 (LLaVA-NeXT) | Vicuna-13B | [liuhaotian/llava-v1.6-vicuna-13b](https://huggingface.co/liuhaotian/llava-v1.6-vicuna-13b) |
+
+</div>
 
 ### Data
 
@@ -172,29 +277,35 @@ Evaluation runs on the bundled [lmms-eval](https://github.com/EvolvingLMMs-Lab/l
 
 ## 📋 Evaluation
 
-Each script takes the retained visual token number as its single argument:
+Each script takes the **retained visual token number** as its single argument:
 ```bash
 CUDA_VISIBLE_DEVICES=0 bash scripts/v1_5/eval/${DATASET}.sh ${VISUAL_TOKEN_NUMBER}
 ```
 
-For example, to evaluate Q-Cover with 64 visual tokens retained on POPE with LLaVA-1.5:
+**LLaVA-1.5.** For example, to evaluate Q-Cover with 64 visual tokens retained on POPE:
 ```bash
 CUDA_VISIBLE_DEVICES=0 bash scripts/v1_5/eval/pope.sh 64
 ```
 
-For LLaVA-NeXT, use the scripts in `scripts/next/eval` with the global token budget (2,880 visual tokens before pruning). For example, to evaluate with 320 retained tokens on GQA:
+**LLaVA-NeXT.** Use the scripts in `scripts/next/eval` with the global token budget. For example, to evaluate with 320 retained tokens on GQA:
 ```bash
 CUDA_VISIBLE_DEVICES=0 bash scripts/next/eval/gqa.sh 320
 ```
 
-For the 13B models, replace the `pretrained` checkpoint inside the script (`llava-v1.5-7b` → `llava-v1.5-13b`). All pruning hyperparameters are unchanged.
+**13B models.** Replace the `pretrained` checkpoint inside the script (`llava-v1.5-7b` → `llava-v1.5-13b`). All pruning hyperparameters are unchanged.
+
+<div align="center">
 
 | Backbone | Visual tokens before pruning | Budgets used in the paper |
-|---|:---:|:---:|
+|:---|:---:|:---:|
 | LLaVA-1.5 | 576 | 128 / 64 / 32 |
 | LLaVA-NeXT | 2,880 | 640 / 320 / 160 |
 
-Available benchmarks: `gqa`, `mmbench`, `mmbench_cn`, `mme`, `pope`, `sqa`, `vizwiz`, `seed`, `mmstar`, `ai2d`, `textvqa`, `vqav2`. The benchmark-to-task mapping, metrics and required environment variables are in [EVAL.md](EVAL.md).
+</div>
+
+**Available benchmarks:** `gqa` · `mmbench` · `mmbench_cn` · `mme` · `pope` · `sqa` · `vizwiz` · `seed` · `mmstar` · `ai2d` · `textvqa` · `vqav2`
+
+The benchmark-to-task mapping, metrics and required environment variables are in [EVAL.md](EVAL.md).
 
 ## 🧩 Code structure
 
