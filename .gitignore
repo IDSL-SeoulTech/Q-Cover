@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+
+# Environments
+.venv/
+venv/
+.env
+
+# Evaluation outputs
+logs/
+wandb/
+*.log
+
+# Checkpoints and caches
+checkpoints/
+*.ckpt
+*.pth
+*.pt
+*.bin
+*.safetensors
+.cache/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+.ipynb_checkpoints/

@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qcover"
+version = "1.0.0"
+description = "A training-free visual token pruning method that selects visual tokens to cover the multiple aspects of the input question."
+readme = "README.md"
+requires-python = ">=3.10"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: Apache Software License",
+]
+dependencies = [
+    "torch==2.1.2", "torchvision==0.16.2",
+    "transformers==4.37.2", "tokenizers==0.15.2", "sentencepiece", "shortuuid",
+    "accelerate==0.34.2", "peft", "bitsandbytes", "protobuf",
+    "pydantic", "numpy==1.26.4", "scikit-learn",
+    "requests", "einops", "einops-exts", "timm",
+    "datasets==2.16.1", "evaluate", "huggingface_hub==0.23.0", "hf_transfer",
+    "sqlitedict", "pytablewriter", "sacrebleu", "rouge-score", "pycocoevalcap",
+    "jsonlines", "numexpr", "openai", "tiktoken", "tenacity", "loguru",
+    "Levenshtein", "zstandard", "tqdm-multiprocess", "transformers-stream-generator",
+    "openpyxl", "pillow", "pyyaml", "packaging", "wandb",
+]
+
+[project.optional-dependencies]
+build = ["build", "twine"]
+
+[tool.setuptools.packages.find]
+include = ["llava*", "qcover*", "plugin*", "lmms_eval*"]
+
+[tool.wheel]
+exclude = ["assets*", "docs", "dist*", "scripts*", "tasks*", "logs*"]
