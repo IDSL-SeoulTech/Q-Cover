@@ -2,6 +2,8 @@
 
 <h1>Q-Cover: Query-Axis Coverage Optimization for<br>Visual Evidence Retention in MLLM Token Pruning</h1>
 
+<h3>🎉 Accepted to AAAI 2027</h3>
+
 <p>
 <b>Wonjun Hwang</b><sup>1</sup> &nbsp;·&nbsp; <b>NamJoon Kim</b><sup>2</sup> &nbsp;·&nbsp; <b>Hyun Kim</b><sup>1*</sup>
 </p>
@@ -10,8 +12,6 @@
 <sup>1</sup>Seoul National University of Science and Technology &emsp; <sup>2</sup>Korea Electronics Technology Institute<br>
 <sub><sup>*</sup>corresponding author</sub>
 </p>
-
-<p><b>AAAI 2027</b></p>
 
 <p>
 <a href="#-citation"><img src="https://img.shields.io/badge/AAAI-2027-1f6feb.svg" alt="AAAI 2027"></a>
@@ -124,6 +124,7 @@ QAC measures, for each aspect of a question, how much of its top evidence tokens
 
 ## 📊 Results
 
+> [!NOTE]
 > **Avg. retention** is the mean per-task performance relative to the unpruned model. <br>
 > Best results are in **bold**, second best are <ins>underlined</ins>.
 
@@ -292,7 +293,8 @@ CUDA_VISIBLE_DEVICES=0 bash scripts/v1_5/eval/pope.sh 64
 CUDA_VISIBLE_DEVICES=0 bash scripts/next/eval/gqa.sh 320
 ```
 
-**13B models.** Replace the `pretrained` checkpoint inside the script (`llava-v1.5-7b` → `llava-v1.5-13b`). All pruning hyperparameters are unchanged.
+> [!TIP]
+> **13B models.** Replace the `pretrained` checkpoint inside the script (`llava-v1.5-7b` → `llava-v1.5-13b`). All pruning hyperparameters are unchanged.
 
 <div align="center">
 
@@ -343,7 +345,7 @@ keep = qcover_select(
 
 ## 🔖 Citation
 
-If you find Q-Cover useful for your research, please consider citing our paper:
+If you find Q-Cover useful for your research, please consider giving this repository a star ⭐ and citing our paper:
 
 <!-- TODO: add volume and pages once the proceedings are out. -->
 ```bibtex
@@ -362,3 +364,5 @@ The Q-Cover implementation is released under the [Apache 2.0 license](LICENSE). 
 ## 🏅 Acknowledgement
 
 We appreciate the open-source efforts of [LLaVA](https://github.com/haotian-liu/LLaVA) and [lmms-eval](https://github.com/EvolvingLMMs-Lab/lmms-eval).
+
+This work was supported by Institute of Information & communications Technology Planning & Evaluation (IITP, AI Computing Support Project for R&D) grant funded by the Korea government(MSIT) (High-Performance Research AI Computing Infrastructure Support at the 2 PFLOPS Scale, RS-2026-25505492)
